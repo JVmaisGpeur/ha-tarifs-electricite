@@ -400,6 +400,13 @@ class GestionnaireTarif:
             reponse["plus_cher"] = max(connus, key=lambda s: s["prix"])
         if duree:
             reponse["meilleur_creneau"] = meilleur_creneau(segments, duree)
+        if self.tempo is not None:
+            # 1.4.0 : couleurs Tempo des 15 prochains jours, confirmées ou probables.
+            # Une couleur probable ne donne jamais de prix aux segments (`prix` reste null).
+            reponse["couleurs_tempo"] = [
+                {"date": p["date"], "couleur": p.get("couleur"), "confirmee": bool(p.get("confirmee"))}
+                for p in self.tempo.liste_previsions(dt_util.now().date())
+            ]
         return reponse
 
     def previsions(self, heures: int) -> list[dict]:

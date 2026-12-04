@@ -274,6 +274,7 @@ Réponse :
 | `segments` | tranches successives, du moment de l'appel jusqu'à l'horizon demandé, sans trou ni chevauchement |
 | `moins_cher`, `plus_cher` | segment au prix connu le plus bas / le plus haut (absents si aucun prix connu) |
 | `meilleur_creneau` | si `duree` est donnée : `{debut, fin, prix_moyen}` du créneau continu le moins cher, ou `null` |
+| `couleurs_tempo` | offres Tempo seulement (depuis la 1.4.0) : couleurs des 15 prochains jours, `[{date, couleur, confirmee}]`. `confirmee: false` = couleur **probable** (prévision), qui peut changer ; elle ne donne jamais de prix aux segments. `couleur` peut être `null` |
 
 Attention au mot « offre » : l'état du **capteur** `offre` est le type d'offre (`base`, `hphc`, `tempo`, `dynamique`), comme le champ `type_offre` du service ; le **champ** `offre` du service est le nom commercial saisi, comme l'attribut `nom_offre` du capteur.
 
@@ -351,7 +352,7 @@ Other integrations may rely on Tarifs Électricité, for example to drive storag
 
 Entity **attributes** (price grid, history, consumption…) are **not** part of the contract.
 
-**Service `tarifs_electricite.previsions`** (response only). Inputs: `config_entry_id` (optional, defaults to the first contract), `heures` (hours ahead, 1–72, default 24), `duree` (optional slot length in hours). Response: `version_interface`, `fournisseur` (supplier), `offre` (commercial offer name), `type_offre`, `puissance_kva` (integer or `null`), `segments`, and when applicable `moins_cher` / `plus_cher` (cheapest / most expensive segment with a known price) and `meilleur_creneau` (`{debut, fin, prix_moyen}`: cheapest continuous slot of `duree` hours).
+**Service `tarifs_electricite.previsions`** (response only). Inputs: `config_entry_id` (optional, defaults to the first contract), `heures` (hours ahead, 1–72, default 24), `duree` (optional slot length in hours). Response: `version_interface`, `fournisseur` (supplier), `offre` (commercial offer name), `type_offre`, `puissance_kva` (integer or `null`), `segments`, and when applicable `moins_cher` / `plus_cher` (cheapest / most expensive segment with a known price), `meilleur_creneau` (`{debut, fin, prix_moyen}`: cheapest continuous slot of `duree` hours) and, for Tempo offers only (since 1.4.0), `couleurs_tempo`: the next 15 days as `[{date, couleur, confirmee}]`; `confirmee: false` is a **probable** colour (forecast) that may change and never gives segments a price.
 
 Note on “offre”: the `offre` **sensor** state is the offer type (same as the service's `type_offre`); the service's `offre` **field** is the commercial name (same as the sensor's `nom_offre` attribute).
 

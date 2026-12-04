@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## 1.4.0
+
+### Interface
+Ajout compatible : la **version d'interface reste 1**.
+- Le service `previsions` gagne, pour les offres Tempo seulement, le champ `couleurs_tempo` : les couleurs des 15 prochains jours, `[{date, couleur, confirmee}]`. `confirmee: false` signale une couleur **probable** (prévision), qui peut encore changer. Elle ne donne jamais de prix aux segments : un jour non annoncé garde `prix: null` et `couleur: null`.
+
+### Corrections
+- Suivi : le triphasé et les dépassements tolérés sont facultatifs ; un réglage enregistré avant ces champs s'ouvre sans erreur.
+
+### Sans changement pour les installations existantes
+Rien à refaire : seuls les pilotes qui lisent `couleurs_tempo` (par exemple pour garder de l'énergie avant un jour rouge probable) en profitent.
+
 ## 1.3.0
 
 ### Interface

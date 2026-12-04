@@ -208,6 +208,24 @@ def test_tempo_prix_inconnu_explicite():
     assert r["moins_cher"]["prix"] is not None
 
 
+def test_couleurs_tempo_probables():
+    """1.4.0 : couleurs probables dans la réponse, jamais de prix pour elles."""
+    HORLOGE[0] = datetime(2026, 11, 24, 10, 0, tzinfo=TZ)
+    g = gestionnaire(TEMPO)
+    g.tempo.confirmees = {date(2026, 11, 24): "bleu"}
+    g.tempo.previsions = [{"date": "2026-11-25", "couleur": "rouge", "confirmee": False},
+                          {"date": "2026-11-26", "couleur": None, "confirmee": False}]
+    g._recalculer()
+    r = g.reponse_previsions(48)
+    assert r["couleurs_tempo"] == [{"date": "2026-11-24", "couleur": "bleu", "confirmee": True},
+                                   {"date": "2026-11-25", "couleur": "rouge", "confirmee": False},
+                                   {"date": "2026-11-26", "couleur": None, "confirmee": False}]
+    for s in r["segments"]:
+        if datetime.fromisoformat(s["debut"]) >= datetime(2026, 11, 25, 6, 0, tzinfo=TZ):
+            assert s["prix"] is None and s["couleur"] is None, s
+    assert "couleurs_tempo" not in gestionnaire(HPHC).reponse_previsions(24)
+
+
 def test_jour_special_confirme():
     zen = dict(HPHC, plages_hc="13:00-18:00, 20:00-08:00", jours_speciaux=True, js_debut_h=8,
                js1_nom="Sobriété", js1_prix_hp=0.75, js1_prix_hc=0.21)
