@@ -140,6 +140,7 @@ const TEXTES = {
     actuelle: "actuelle",
     avertPhase: "Un seul capteur en triphasé : le calcul porte sur le total, une phase peut dépasser seule.",
     limitePuissance: "La statistique horaire donne un maximum, pas une durée : une pointe isolée n'est pas une coupure certaine.",
+    info: "Explication",
     aide: {
       comparer: "Ce que vous auriez payé sur les 12 derniers mois avec chaque offre saisie, abonnement compris, avec votre vraie consommation heure par heure. Les prix sont ceux que vous avez recopiés. Les offres s'ajoutent sur la page de l'intégration : « Ajouter une offre à comparer ».",
       economie: "L'écart entre votre contrat et l'offre la moins chère du tableau. Avec un stockage piloté, l'écart réel peut être plus grand : il achèterait aux heures les moins chères de la nouvelle offre.",
@@ -281,6 +282,7 @@ const TEXTES = {
     actuelle: "current",
     avertPhase: "Single sensor in three-phase: the calculation uses the total, one phase may exceed on its own.",
     limitePuissance: "The hourly statistic gives a maximum, not a duration: an isolated peak is not a certain trip.",
+    info: "Explanation",
     aide: {
       comparer: "What you would have paid over the last 12 months with each offer entered, standing charge included, with your real hourly consumption. The prices are the ones you copied. Offers are added on the integration page: \"Add an offer to compare\".",
       economie: "The difference between your contract and the cheapest offer in the table. With controlled storage, the real difference may be larger: it would buy at the new offer's cheapest hours.",
@@ -418,6 +420,13 @@ class TarifsElectriciteCard extends HTMLElement {
   _ouvrirReglages() {
     history.pushState(null, "", "/config/integrations/integration/tarifs_electricite");
     window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+  }
+
+  _ouvrirAide(k) {
+    this._aide = k;
+    const r = this.shadowRoot;
+    r.querySelectorAll(".aide").forEach((h) => h.classList.toggle("show", h.dataset.pour === k));
+    r.querySelectorAll(".ib").forEach((b) => b.setAttribute("aria-expanded", String(b.dataset.aide === k)));
   }
 
   _plusInfo() {
@@ -745,9 +754,10 @@ class TarifsElectriciteCard extends HTMLElement {
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     const o = outils(this._hass);
     const { T, euro } = o;
-    this._aide = this._aide || new Set();
-    o.ib = (k) => `<button class="ib" data-aide="${k}" title="i">i</button>`;
-    o.hp = (k) => `<div class="aide${this._aide.has(k) ? " show" : ""}" data-pour="${k}">${T.aide[k]}</div>`;
+    // une seule bulle « i » ouverte à la fois (charte)
+    if (typeof this._aide !== "string") this._aide = null;
+    o.ib = (k) => `<button class="ib" data-aide="${k}" title="${T.info}" aria-label="${T.info}" aria-expanded="${this._aide === k}">i</button>`;
+    o.hp = (k) => `<div class="aide${this._aide === k ? " show" : ""}" data-pour="${k}" role="note">${T.aide[k]}</div>`;
     const st = this._hass?.states[this._config.entity];
     if (!st) {
       this.shadowRoot.innerHTML = `<ha-card><div class="contenu">${T.entiteIntrouvable(echapper(this._config.entity))}</div></ha-card>`;
@@ -914,13 +924,16 @@ class TarifsElectriciteCard extends HTMLElement {
       this._aideBranchee = true;
       this.shadowRoot.addEventListener("click", (ev) => {
         const b = ev.target.closest?.(".ib");
-        if (!b) return;
+        if (!b) {
+          // un appui ailleurs dans la carte ferme la bulle ouverte
+          if (this._aide && !ev.target.closest?.(".aide")) this._ouvrirAide(null);
+          return;
+        }
         ev.preventDefault(); // dans l'historique : ne pas ouvrir ou fermer la liste
         ev.stopPropagation();
         const k = b.dataset.aide;
-        if (this._aide.has(k)) this._aide.delete(k);
-        else this._aide.add(k);
-        this.shadowRoot.querySelector(`.aide[data-pour="${k}"]`)?.classList.toggle("show", this._aide.has(k));
+        // un second appui sur le même « i » la ferme
+        this._ouvrirAide(this._aide === k ? null : k);
       });
     }
     this.shadowRoot.querySelector("details.historique")?.addEventListener("toggle", (ev) => {

@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.4.1
+
+### Carte
+- Boutons « i » : une seule bulle ouverte à la fois ; un second appui ou un appui ailleurs dans la carte la ferme ; chaque bouton a un libellé lu par les lecteurs d'écran. Aucun changement de calcul ni d'interface.
+
 ## 1.4.0
 
 ### Interface

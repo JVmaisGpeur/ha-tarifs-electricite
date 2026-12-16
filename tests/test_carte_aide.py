@@ -28,3 +28,13 @@ def test_chaque_section_a_son_aide_dans_les_deux_langues():
         assert trouvees == set(cles), (langue, set(cles) ^ trouvees)
     utilisees = set(re.findall(r'o\.ib\("(\w+)"\)', js))
     assert utilisees == set(cles), set(cles) ^ utilisees
+
+
+def test_une_seule_bulle_et_libelle():
+    """Charte : une seule bulle ouverte, fermée par un second appui ou ailleurs, libellé lu à voix haute (v1.4.1)."""
+    js = CARTE.read_text(encoding="utf-8")
+    assert 'aria-label="${T.info}"' in js and "aria-expanded" in js
+    assert 'info: "Explication"' in js and 'info: "Explanation"' in js
+    assert "this._ouvrirAide(this._aide === k ? null : k)" in js
+    assert "this._aide.has(" not in js  # plus de bulles multiples
+    assert 'closest?.(".aide")' in js
