@@ -29,6 +29,8 @@ Home Assistant 2025.1 or later (2026.3 or later to see the integration icon).
 
 To change prices or offer later: the integration's **Configure** button, or the card's cog icon (see below). Subscribed power can be changed on its own through **Configure → Subscribed power**, and the surplus resale price through **Configure → Surplus resale**.
 
+**Removal**: when you delete a contract from Home Assistant, its entities and stored log (Tempo colours, special days, price lists) are erased too. Then remove the card from your dashboards.
+
 ### Manual installation
 
 Copy the `custom_components/tarifs_electricite` folder into your configuration's `custom_components` folder, then restart Home Assistant.

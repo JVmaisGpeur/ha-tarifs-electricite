@@ -102,6 +102,10 @@ SCHEMA_PRIX_PASSES = vol.Schema(
 )
 
 
+def _journal(hass: HomeAssistant, entry_id: str) -> Store:
+    return Store(hass, 1, f"{DOMAIN}.{entry_id}")
+
+
 class GestionnaireTarif:
     """Calcule l'état du contrat et prévient les entités à chaque changement."""
 
@@ -127,7 +131,7 @@ class GestionnaireTarif:
         self.js_manuel = {"aujourdhui": NORMAL, "demain": NORMAL}
         # Journal des jours passés (couleurs Tempo, jours spéciaux), pour chiffrer
         # la consommation passée
-        self.store: Store = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
+        self.store: Store = _journal(hass, entry.entry_id)
         self.journal: dict[str, dict] = {"tempo": {}, "speciaux": {}}
         self.entite_prix: Optional[str] = None  # renseigné par le capteur « Prix actuel »
         reglages = lire_reglages_suivi(entry.data, entry.options)
@@ -653,4 +657,11 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if ok:
         gestionnaire: GestionnaireTarif = hass.data[DOMAIN].pop(entry.entry_id)
         gestionnaire.arreter()
+        # v1.4.2 : écrit tout de suite, pour que rien ne soit écrit après une suppression
+        await gestionnaire.store.async_save(gestionnaire.journal)
     return ok
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """v1.4.2 : contrat supprimé, son journal enregistré part aussi."""
+    await _journal(hass, entry.entry_id).async_remove()

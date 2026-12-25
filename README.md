@@ -29,6 +29,8 @@ Home Assistant 2025.1 ou plus récent (2026.3 ou plus pour voir l'icône de l'in
 
 Pour changer de prix ou d'offre plus tard : bouton **Configurer** de l'intégration, ou la roue dentée de la carte (voir ci-dessous). La puissance souscrite se modifie seule via **Configurer → Puissance souscrite**, et le prix de revente du surplus via **Configurer → Revente du surplus**.
 
+**Suppression** : quand vous supprimez un contrat de Home Assistant, ses entités et son journal enregistré (couleurs Tempo, jours spéciaux, grilles) sont effacés aussi. Retirez ensuite la carte de vos tableaux de bord.
+
 ### Installation manuelle
 
 Copiez le dossier `custom_components/tarifs_electricite` dans le dossier `custom_components` de votre configuration, puis redémarrez Home Assistant.

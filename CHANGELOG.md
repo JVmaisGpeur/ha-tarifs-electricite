@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 1.4.2
+
+### Nettoyage
+- **Suppression d'un contrat** : son journal enregistré (couleurs Tempo, jours spéciaux, grilles) est effacé avec ses entités. Une mise à jour ou un redémarrage garde tout.
+
+### Corrections
+- La carte est rechargée par le navigateur à chaque nouvelle version ; l'appareil affiche la bonne version de l'intégration (il restait sur 1.3.0). Aucun changement de calcul ni d'interface.
+
 ## 1.4.1
 
 ### Carte

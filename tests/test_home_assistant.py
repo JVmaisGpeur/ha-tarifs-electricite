@@ -230,3 +230,39 @@ async def test_offre_a_comparer_et_puissance(hass: HomeAssistant) -> None:
     rep = await hass.services.async_call(DOMAIN, "comparer_offres", {
         "debut": "2026-10-01 00:00:00", "fin": "2026-11-01 00:00:00"}, blocking=True, return_response=True)
     assert rep["version_interface"] == 1 and "lignes" in rep
+
+
+async def test_suppression_sans_reste(hass: HomeAssistant, hass_storage) -> None:
+    """v1.4.2 : contrat supprimé, son journal part aussi, même si une écriture était en attente."""
+    import json
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+    from custom_components.tarifs_electricite.const import VERSION
+
+    manifeste = json.loads((Path(REPO_COMPONENTS) / DOMAIN / "manifest.json").read_text(encoding="utf-8"))
+    assert manifeste["version"] == VERSION  # sinon le navigateur garde l'ancienne carte
+
+    await _compteur_fictif(hass)
+    entry = await _assistant_hphc(hass)
+    await hass.async_block_till_done()
+    cle = f"{DOMAIN}.{entry.entry_id}"
+
+    # Rechargement : le journal est gardé
+    gestionnaire = hass.data[DOMAIN][entry.entry_id]
+    gestionnaire.journal["speciaux"][dt_util.now().date().isoformat()] = 1
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass_storage[cle]["data"]["speciaux"]
+    gestionnaire = hass.data[DOMAIN][entry.entry_id]
+    assert dt_util.now().date().isoformat() in gestionnaire.journal["speciaux"]
+
+    gestionnaire._sauver_journal()
+    await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=5))
+    await hass.async_block_till_done()
+    assert cle not in hass_storage
+    assert not er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)

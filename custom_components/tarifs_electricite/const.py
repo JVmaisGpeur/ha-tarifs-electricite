@@ -1,7 +1,7 @@
 """Constantes de l'intégration Tarifs Électricité."""
 
 DOMAIN = "tarifs_electricite"
-VERSION = "1.3.0"
+VERSION = "1.4.2"
 # Version du contrat d'interface (entités + service previsions) : voir README
 VERSION_INTERFACE = 1
 
