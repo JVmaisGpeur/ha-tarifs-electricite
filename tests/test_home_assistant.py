@@ -252,12 +252,13 @@ async def test_suppression_sans_reste(hass: HomeAssistant, hass_storage) -> None
 
     # Rechargement : le journal est gardé
     gestionnaire = hass.data[DOMAIN][entry.entry_id]
-    gestionnaire.journal["speciaux"][dt_util.now().date().isoformat()] = 1
+    hier = (dt_util.now().date() - timedelta(days=1)).isoformat()  # aujourd'hui est recalculé au démarrage
+    gestionnaire.journal["speciaux"][hier] = "Pointe"
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
-    assert hass_storage[cle]["data"]["speciaux"]
+    assert hass_storage[cle]["data"]["speciaux"][hier] == "Pointe"
     gestionnaire = hass.data[DOMAIN][entry.entry_id]
-    assert dt_util.now().date().isoformat() in gestionnaire.journal["speciaux"]
+    assert gestionnaire.journal["speciaux"][hier] == "Pointe"
 
     gestionnaire._sauver_journal()
     await hass.config_entries.async_remove(entry.entry_id)
